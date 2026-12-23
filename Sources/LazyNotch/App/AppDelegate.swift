@@ -14,6 +14,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     private var lyricsSearchController: AppWindowController?
     private var singController: AppWindowController?
     private var dockSettingObserver: AnyCancellable?
+    private var scaleObserver: AnyCancellable?
     private var hiddenObserver: AnyCancellable?
 
     private var globalMouseMonitor: Any?
@@ -28,6 +29,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
         let panel = NotchPanel(canvasSize: NotchMetrics.canvasSize)
         panel.dockBelowMenuBar = viewModel.dockBelowMenuBar
+        panel.notchScale = viewModel.notchScale
         self.panel = panel
 
         let rootView = NotchRootView(
@@ -102,6 +104,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             if !self.viewModel.isFloatingDetached {
                 panel.restoreOrigin(self.viewModel.savedOrigin, isFloatingDetached: false)
             }
+        }
+
+        scaleObserver = viewModel.$notchScale.dropFirst().sink { [weak self] scale in
+            self?.panel?.notchScale = scale
         }
 
         // Also shows the panel on launch unless the user turned the notch off.

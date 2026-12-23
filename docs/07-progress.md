@@ -94,7 +94,7 @@ Gunakan daftar periksa (*checklist*) ini untuk memantau progres pengembangan **L
   - Buka saat login via LaunchAgent (`~/Library/LaunchAgents/com.lazynotch.app.launcher.plist`), path ikut diperbarui bila app dipindah
   - Geser timing lirik per lagu (−/+ 0.25 dtk, tersimpan per lagu, klik nilai untuk reset)
   - Pilih lirik manual (window Find Lyrics, LRCLIB search, pilihan tersimpan untuk lagu itu)
-  - Resize notch dengan cursor (pegangan di bawah notch terbuka, 70–100%, detent + haptic di preset)
+  - Resize notch dengan cursor (pegangan di bawah notch terbuka, detent + haptic di preset)
   - Header expanded: sleeve cover 3D + piringan yang keluar saat play
   - Lirik dua baris (huruf asli kecil di atas romaji), karaoke per kata (enhanced LRC; tag `<mm:ss>` dulu ikut tampil sebagai teks: diperbaiki)
   - Mode Sing (window besar, resizable, selalu di atas)
@@ -119,6 +119,7 @@ Gunakan daftar periksa (*checklist*) ini untuk memantau progres pengembangan **L
   - Enter berulang di Find Lyrics bisa memicu pencarian ganda: dicegah
   - Tes 3x: 82 unit + 38 integrasi + 20 render lolos. App asli: CPU 3.2% (notch tampil, lagu diputar), 0.7% (tersembunyi), 34 MB, 0 fault, 0 crash
 - [x] Distribusi DMG (2026-12-23): `scripts/package_dmg.sh` membuat DMG universal (Intel + Apple Silicon, 3.4 MB) berisi app, pintasan Applications, dan petunjuk Gatekeeper; plus checksum SHA-256. Workflow GitHub Actions `release.yml` membuat Release berisi DMG setiap push tag `v*`. Diuji sebagai unduhan (quarantine): Gatekeeper menolak seperti diduga (tanpa Developer ID); setelah Open Anyway / `xattr -cr`, app berjalan normal (0 fault). Slice arm64 belum dijalankan di Mac Apple Silicon
+- [x] Ukuran notch bebas (2026-12-24): Settings → Appearance → Size kini slider 70–200% (sebelumnya 3 pilihan, mentok 100%), untuk layar besar. Canvas panel ikut `largestScale` (1120×720), clamp posisi floating pakai ukuran saat ini. Build `swiftc` lolos, app jalan di 200% (panel 1120×720 di bawah menu bar)
 - [ ] Catatan lingkungan: `swift build`/`swift test` tidak jalan di mesin ini (CLT tanpa `PackageDescription` & `XCTest`); build memakai fallback `swiftc`, unit test belum bisa dijalankan ulang di sini (butuh Xcode penuh)
 - [ ] Profiling CPU (< 0.5% idle, < 4% active) dan memori (< 65 MB) pada runtime nyata
 - [ ] Pengujian harian penuh (*daily driver test*) di macOS Monterey

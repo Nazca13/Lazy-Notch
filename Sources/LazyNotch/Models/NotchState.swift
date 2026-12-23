@@ -42,8 +42,11 @@ enum LyricsDisplayMode: String, CaseIterable, Identifiable {
 }
 
 struct NotchMetrics: Equatable {
-    // Sized for the largest size preset (expanded pill + physical-notch inset + shadow).
-    static let canvasSize = CGSize(width: 560, height: 360)
+    // Sized for the largest scale (expanded pill + physical-notch inset + shadow at 100%, times largestScale).
+    static let canvasSize = CGSize(
+        width: 560 * CGFloat(NotchSizePreset.largestScale),
+        height: 360 * CGFloat(NotchSizePreset.largestScale)
+    )
     static let expandedWidth: CGFloat = 480
     static let topSnapThreshold: CGFloat = 28
 

@@ -150,7 +150,8 @@ final class LazyNotchTests: XCTestCase {
     func testSizePresetsAndReadableColors() {
         XCTAssertLessThan(NotchSizePreset.small.scale, NotchSizePreset.medium.scale)
         XCTAssertLessThan(NotchSizePreset.medium.scale, NotchSizePreset.large.scale)
-        XCTAssertEqual(NotchSizePreset.largestScale, NotchSizePreset.large.scale)
+        XCTAssertGreaterThan(NotchSizePreset.largestScale, NotchSizePreset.large.scale)
+        XCTAssertEqual(NotchSizePreset.scaleRange.upperBound, NotchSizePreset.largestScale)
 
         let white = NotchAppearance.readableSurface(RGBColor(red: 1, green: 1, blue: 1))
         XCTAssertLessThanOrEqual(max(white.red, white.green, white.blue), NotchAppearance.maxSurfaceBrightness + 1e-9)

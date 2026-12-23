@@ -64,7 +64,7 @@ struct RGBColor: Equatable {
     }
 }
 
-/// Three fixed sizes; the whole notch (layout and text) scales together.
+/// Named detents on the size slider; the whole notch (layout and text) scales together.
 enum NotchSizePreset: String, CaseIterable, Identifiable {
     case small
     case medium
@@ -88,9 +88,15 @@ enum NotchSizePreset: String, CaseIterable, Identifiable {
         }
     }
 
-    static let largestScale = NotchSizePreset.allCases.map(\.scale).max() ?? 1.0
-    /// Free range for dragging the resize handle; presets are points inside it.
+    /// Upper end of the slider, for big external displays. The panel canvas is sized for it.
+    static let largestScale = 2.0
+    /// Free range for the size slider and resize handle; presets are points inside it.
     static let scaleRange: ClosedRange<Double> = 0.7...largestScale
+
+    /// "85%": how sizes are shown to the user.
+    static func percent(_ scale: Double) -> String {
+        "\(Int((scale * 100).rounded()))%"
+    }
 
     static func clamped(_ scale: Double) -> Double {
         min(max(scale, scaleRange.lowerBound), scaleRange.upperBound)

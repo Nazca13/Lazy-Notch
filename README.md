@@ -43,7 +43,7 @@ It works with any app that shows up in macOS "Now Playing": Spotify, Apple Music
 - A spinning record with the song's cover as its label. When a player sends no cover (common with browsers), LazyNotch looks one up.
 
 **Make it yours**
-- Three sizes, plus a handle under the open notch to fine-tune the size by dragging.
+- Any size from 70% to 200% with a slider in Settings (go big on large external displays), or by dragging the handle under the open notch.
 - Pick the notch color and the accent color (from the album, the LazyNotch palette, or your own).
 - Choose how eagerly it reacts to the pointer: Low, Medium or High.
 - Calm mode stops the spinning and dancing animations on battery, and whenever macOS "Reduce motion" is on.
@@ -123,7 +123,7 @@ LazyNotch has no Dock icon while it runs. You'll find it in two places: the **no
 | Close it | Move the pointer away |
 | Float the notch | Drag it anywhere |
 | Put it back at the top | Drag it to the top edge, or double-click it |
-| Resize | Drag the small bar under the open notch; double-click it for Medium |
+| Resize | Settings → Appearance → Size slider, or drag the small bar under the open notch (double-click it for 90%) |
 | Fix lyrics timing | Point at the lyrics, then use − / + (click the value to reset) |
 | Pick other lyrics | Point at the lyrics and click the magnifying glass, or menu bar → Find Lyrics… |
 | Sing mode | Microphone button in the open notch, or menu bar → Sing Mode |

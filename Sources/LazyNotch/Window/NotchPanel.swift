@@ -34,6 +34,8 @@ final class NotchPanel: NSPanel {
 
     /// Set from Settings: hang below the menu bar on screens without a camera notch.
     var dockBelowMenuBar = true
+    /// Set from Settings: the user's notch size, so on-screen clamping matches the real pill.
+    var notchScale = 1.0
 
     /// The area the notch docks into: whole screen on notched displays, below the menu bar otherwise.
     func dockFrame(of screen: NSScreen) -> CGRect {
@@ -64,8 +66,8 @@ final class NotchPanel: NSPanel {
         let clamped = NotchMetrics.clampedOrigin(
             saved,
             panelSize: frame.size,
-            visibleWidth: Self.reservedVisibleSize(for: frame.size).width,
-            visibleHeight: Self.reservedVisibleSize(for: frame.size).height,
+            visibleWidth: reservedVisibleSize.width,
+            visibleHeight: reservedVisibleSize.height,
             screenFrame: dockFrame(of: targetScreen)
         )
 
@@ -94,8 +96,8 @@ final class NotchPanel: NSPanel {
         var clamped = NotchMetrics.clampedOrigin(
             proposedOrigin,
             panelSize: frame.size,
-            visibleWidth: Self.reservedVisibleSize(for: frame.size).width,
-            visibleHeight: Self.reservedVisibleSize(for: frame.size).height,
+            visibleWidth: reservedVisibleSize.width,
+            visibleHeight: reservedVisibleSize.height,
             screenFrame: screenFrame
         )
 
@@ -118,9 +120,9 @@ final class NotchPanel: NSPanel {
         return !shouldSnapTop
     }
 
-    /// Clamp against the largest expanded pill, so expanding never pushes content off-screen.
-    private static func reservedVisibleSize(for panelSize: CGSize) -> CGSize {
-        CGSize(width: NotchMetrics.expandedWidth * CGFloat(NotchSizePreset.largestScale), height: panelSize.height - 24)
+    /// Clamp against the expanded pill at the current size, so expanding never pushes content off-screen.
+    private var reservedVisibleSize: CGSize {
+        CGSize(width: NotchMetrics.expandedWidth * CGFloat(notchScale), height: frame.height - 24)
     }
 
     static func physicalNotchInfo(for screen: NSScreen? = NSScreen.main ?? NSScreen.screens.first) -> (hasNotch: Bool, size: CGSize) {

@@ -57,17 +57,20 @@ struct SettingsView: View {
     private var appearanceTab: some View {
         settingsForm {
             row("Size") {
-                Picker("Size", selection: $viewModel.notchSize) {
-                    ForEach(NotchSizePreset.allCases) { Text($0.title).tag(Optional($0)) }
+                Slider(value: $viewModel.notchScale, in: NotchSizePreset.scaleRange, step: 0.01) {
+                    Text("Size")
+                } minimumValueLabel: {
+                    Text(NotchSizePreset.percent(NotchSizePreset.scaleRange.lowerBound))
+                } maximumValueLabel: {
+                    Text(NotchSizePreset.percent(NotchSizePreset.scaleRange.upperBound))
                 }
-                .pickerStyle(.segmented)
                 .labelsHidden()
-                .frame(width: 220)
-                Text(viewModel.notchSize == nil ? "Custom, \(Int((viewModel.notchScale * 100).rounded()))%" : "")
-                    .font(.system(size: 11).monospacedDigit())
-                    .foregroundColor(.secondary)
+                .frame(width: 260)
+                Text(NotchSizePreset.percent(viewModel.notchScale))
+                    .font(.system(size: 12, weight: .semibold).monospacedDigit())
+                    .frame(width: 40, alignment: .trailing)
             }
-            note("Fine-tune by dragging the handle under the open notch. Double-click it to go back to Medium.")
+            note("100% suits a 13-inch screen; go bigger on large displays. You can also drag the handle under the open notch; double-click it for \(NotchSizePreset.percent(NotchSizePreset.medium.scale)).")
 
             row("Notch color") {
                 HStack(spacing: 8) {

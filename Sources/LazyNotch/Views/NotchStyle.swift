@@ -192,7 +192,7 @@ struct NotchResizeHandle: View {
                 Haptics.tick()
             }
             .animation(.easeOut(duration: 0.15), value: isHovering)
-            .help("Drag to resize. Double-click for Medium.")
+            .help("Drag to resize (\(NotchSizePreset.percent(viewModel.notchScale))). Double-click for \(NotchSizePreset.percent(NotchSizePreset.medium.scale)).")
             .accessibilityLabel("Resize notch")
     }
 }

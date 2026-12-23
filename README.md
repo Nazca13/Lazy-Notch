@@ -9,6 +9,11 @@
 </p>
 
 <p align="center">
+  <a href="https://github.com/Nazca13/Lazy-Notch/releases/latest/download/LazyNotch.dmg"><b>Download LazyNotch for Mac</b></a><br>
+  <sub>Free. macOS 12 Monterey or later. Intel and Apple Silicon.</sub>
+</p>
+
+<p align="center">
   <img src="docs/images/compact-lyrics.png" width="400" alt="Collapsed notch showing the current lyric line with a spinning record">
 </p>
 
@@ -76,11 +81,11 @@ It works with any app that shows up in macOS "Now Playing": Spotify, Apple Music
 
 ## Install
 
-### Download (recommended)
+No GitHub account needed.
 
-1. Download **LazyNotch-x.y.z.dmg** from the [latest release](https://github.com/Nazca13/Lazy-Notch/releases/latest). It runs on Intel and Apple Silicon Macs.
-2. Open the DMG and drag **LazyNotch** onto **Applications**.
-3. Open LazyNotch from Applications.
+1. **[Download LazyNotch.dmg](https://github.com/Nazca13/Lazy-Notch/releases/latest/download/LazyNotch.dmg)** (always the newest version).
+2. Open the downloaded file and drag **LazyNotch** onto **Applications**.
+3. Open LazyNotch from your Applications folder.
 
 **First launch.** LazyNotch is free and is not signed with a paid Apple Developer ID, so macOS asks you to confirm once:
 
@@ -92,11 +97,11 @@ It works with any app that shows up in macOS "Now Playing": Spotify, Apple Music
   xattr -cr /Applications/LazyNotch.app
   ```
 
-To check the download, compare `shasum -a 256 LazyNotch-x.y.z.dmg` with the `.sha256` file on the release page.
+Older versions and the checksum file (`LazyNotch.dmg.sha256`) are on the [Releases page](https://github.com/Nazca13/Lazy-Notch/releases).
 
-### Build from source
+### Build from source (developers only)
 
-Needs the Xcode Command Line Tools (`xcode-select --install`). Takes about a minute.
+You only need this to change the code. Needs the Xcode Command Line Tools (`xcode-select --install`). Takes about a minute.
 
 ```bash
 git clone https://github.com/Nazca13/Lazy-Notch.git
@@ -106,7 +111,7 @@ cp -R build/LazyNotch.app /Applications/
 open /Applications/LazyNotch.app
 ```
 
-`./scripts/package_dmg.sh` builds the universal DMG yourself (`build/LazyNotch-x.y.z.dmg`).
+`./scripts/package_dmg.sh` builds the universal DMG yourself (`build/LazyNotch.dmg`).
 
 ## How to use
 

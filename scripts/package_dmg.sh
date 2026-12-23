@@ -1,12 +1,13 @@
 #!/usr/bin/env bash
 # Builds a universal (Intel + Apple Silicon) LazyNotch.app and wraps it in a drag-to-install DMG:
-#   build/LazyNotch-<version>.dmg  (+ .sha256)
+#   build/LazyNotch.dmg  (+ .sha256). The name never changes, so the GitHub link
+#   releases/latest/download/LazyNotch.dmg always serves the newest version.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
 VERSION="$(/usr/libexec/PlistBuddy -c 'Print CFBundleShortVersionString' Resources/Info.plist)"
 STAGING_DIR="build/dmg-staging"
-DMG_PATH="build/LazyNotch-${VERSION}.dmg"
+DMG_PATH="build/LazyNotch.dmg"
 
 ARCHS="${ARCHS:-x86_64 arm64}" ./scripts/build_app.sh
 echo "==> Architectures: $(lipo -archs build/LazyNotch.app/Contents/MacOS/LazyNotch)"

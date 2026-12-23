@@ -30,9 +30,9 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           if gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1; then
-            gh release upload "$GITHUB_REF_NAME" build/LazyNotch-*.dmg build/LazyNotch-*.dmg.sha256 --clobber
+            gh release upload "$GITHUB_REF_NAME" build/LazyNotch.dmg build/LazyNotch.dmg.sha256 --clobber
           else
-            gh release create "$GITHUB_REF_NAME" build/LazyNotch-*.dmg build/LazyNotch-*.dmg.sha256 \
+            gh release create "$GITHUB_REF_NAME" build/LazyNotch.dmg build/LazyNotch.dmg.sha256 \
               --title "LazyNotch $GITHUB_REF_NAME" --generate-notes
           fi
 
@@ -40,4 +40,4 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: LazyNotch-dmg
-          path: build/LazyNotch-*.dmg*
+          path: build/LazyNotch.dmg*

@@ -219,10 +219,9 @@ By building or using LazyNotch you agree to the following:
 
 ## License
 
-No license has been chosen yet. Until a `LICENSE` file is added, the code is "all rights reserved": you may view it and build it for yourself, but not redistribute or reuse it.
+LazyNotch is released under the [MIT License](LICENSE). You may use, copy, modify and share it, including in other projects, as long as you keep the copyright and license notice. Lyrics, album covers and third-party services are not covered by this license; see [Terms of use](#terms-of-use).
 
 ## Credits
 
 - Lyrics: [LRCLIB](https://lrclib.net), a free and open lyrics database.
 - Covers fallback: [iTunes Search API](https://performance-partners.apple.com/search-api).
-# Lazy-Notch

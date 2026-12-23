@@ -56,6 +56,7 @@ Inspect these files inside `docs/` before executing each phase:
 ---
 
 ## 3b. Commands & Environment Notes
+- Release DMG: `./scripts/package_dmg.sh` -> `build/LazyNotch-<version>.dmg` (universal x86_64 + arm64 via `ARCHS`, ~2.5 min; run under `caffeinate -i` or a sleeping Mac stretches it to hours). Pushing a `v*` tag runs `.github/workflows/release.yml`, which builds the DMG and attaches it to a GitHub Release.
 - Build/package app: `./scripts/build_app.sh` -> `build/LazyNotch.app` (tries SwiftPM, falls back to `swiftc`; strips xattrs, ad-hoc signs, verifies). Launch with `open build/LazyNotch.app`.
 - Tests: `swift test` (all) or `swift test --filter LazyNotchTests/testParseLRCWithMultipleTimestampsAndMilliseconds` (single). Needs full Xcode: on a Command Line Tools-only machine (as on the current Monterey dev Mac) `PackageDescription` and `XCTest` are missing, so `swift build`/`swift test` fail and only the `swiftc` fallback works.
 - Pure logic lives in testable statics: `TrackInfo.sanitizeMetadata`, `LyricsService.parseLRC` / `activeLineIndex`, `NotchMetrics` (size, dock shrink, magnetic growth, snap/clamp). Put new geometry/parsing logic there, not inside views.

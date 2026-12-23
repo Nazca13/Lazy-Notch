@@ -7,8 +7,8 @@ APP_BUNDLE="${BUILD_DIR}/${APP_NAME}.app"
 CONTENTS_DIR="${APP_BUNDLE}/Contents"
 MACOS_DIR="${CONTENTS_DIR}/MacOS"
 RESOURCES_DIR="${CONTENTS_DIR}/Resources"
-ARCH="$(uname -m)"
-TARGET="${ARCH}-apple-macosx12.0"
+# ARCHS="x86_64 arm64" builds a universal app (Intel + Apple Silicon) for distribution.
+ARCHS="${ARCHS:-$(uname -m)}"
 
 rm -rf "${APP_BUNDLE}"
 mkdir -p "${MACOS_DIR}" "${RESOURCES_DIR}"
@@ -25,7 +25,7 @@ compile_with_swiftpm() {
 }
 
 compile_with_swiftc() {
-    echo "==> SwiftPM unavailable; building ${APP_NAME} directly with swiftc (${TARGET})..."
+    echo "==> Building ${APP_NAME} with swiftc (${ARCHS})..."
     local sources=()
     while IFS= read -r file; do
         sources+=("${file}")
@@ -36,18 +36,26 @@ compile_with_swiftc() {
         exit 1
     fi
 
-    swiftc -O -target "${TARGET}" \
-        -framework AppKit \
-        -framework SwiftUI \
-        -framework CoreImage \
-        -framework CoreGraphics \
-        -framework Combine \
-        -framework Foundation \
-        "${sources[@]}" \
-        -o "${MACOS_DIR}/${APP_NAME}"
+    local slices=()
+    for arch in ${ARCHS}; do
+        mkdir -p "${BUILD_DIR}/${arch}"
+        swiftc -O -target "${arch}-apple-macosx12.0" \
+            -framework AppKit \
+            -framework SwiftUI \
+            -framework CoreImage \
+            -framework CoreGraphics \
+            -framework Combine \
+            -framework Foundation \
+            "${sources[@]}" \
+            -o "${BUILD_DIR}/${arch}/${APP_NAME}"
+        slices+=("${BUILD_DIR}/${arch}/${APP_NAME}")
+    done
+    lipo -create "${slices[@]}" -output "${MACOS_DIR}/${APP_NAME}"
 }
 
-if ! compile_with_swiftpm 2>/tmp/lazynotch-spm.log; then
+if [[ "${ARCHS}" == *" "* ]]; then
+    compile_with_swiftc # SwiftPM builds one architecture per run
+elif ! compile_with_swiftpm 2>/tmp/lazynotch-spm.log; then
     echo "    (SwiftPM failed: $(head -n 1 /tmp/lazynotch-spm.log))"
     compile_with_swiftc
 fi

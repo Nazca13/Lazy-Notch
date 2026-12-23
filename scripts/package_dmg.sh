@@ -1,24 +1,37 @@
 #!/usr/bin/env bash
+# Builds a universal (Intel + Apple Silicon) LazyNotch.app and wraps it in a drag-to-install DMG:
+#   build/LazyNotch-<version>.dmg  (+ .sha256)
 set -euo pipefail
+cd "$(dirname "$0")/.."
 
-# 1. Build LazyNotch.app (Release + Ad-hoc Sign)
-./scripts/build_app.sh
-
-# 2. Siapkan isi DMG
+VERSION="$(/usr/libexec/PlistBuddy -c 'Print CFBundleShortVersionString' Resources/Info.plist)"
 STAGING_DIR="build/dmg-staging"
-DMG_PATH="build/LazyNotch.dmg"
+DMG_PATH="build/LazyNotch-${VERSION}.dmg"
 
-rm -rf "$STAGING_DIR" "$DMG_PATH"
-mkdir -p "$STAGING_DIR"
+ARCHS="${ARCHS:-x86_64 arm64}" ./scripts/build_app.sh
+echo "==> Architectures: $(lipo -archs build/LazyNotch.app/Contents/MacOS/LazyNotch)"
 
-cp -R "build/LazyNotch.app" "$STAGING_DIR/"
-ln -s /Applications "$STAGING_DIR/Applications"
+rm -rf "${STAGING_DIR}" "${DMG_PATH}" "${DMG_PATH}.sha256"
+mkdir -p "${STAGING_DIR}"
+ditto build/LazyNotch.app "${STAGING_DIR}/LazyNotch.app"
+ln -s /Applications "${STAGING_DIR}/Applications"
+cat > "${STAGING_DIR}/If macOS blocks LazyNotch.txt" <<'TXT'
+LazyNotch is free and not signed with a paid Apple Developer ID, so macOS
+asks you to confirm the first time you open it.
 
-# 3. Buat file DMG terkompresi
-hdiutil create -volname "LazyNotch" \
-  -srcfolder "$STAGING_DIR" \
-  -ov -format UDZO \
-  "$DMG_PATH"
+1. Drag LazyNotch onto Applications.
+2. Open LazyNotch from Applications.
+3. If macOS says it can't verify the developer (or that the app is damaged):
+   open System Settings > Privacy & Security, scroll down, click "Open Anyway".
+   On macOS 12-14 you can instead Control-click LazyNotch > Open > Open.
 
-rm -rf "$STAGING_DIR"
-echo "Installer selesai dibuat di: $DMG_PATH"
+Still blocked? Run this once in Terminal, then open the app again:
+   xattr -cr /Applications/LazyNotch.app
+TXT
+
+echo "==> Creating ${DMG_PATH}..."
+hdiutil create -volname "LazyNotch ${VERSION}" -srcfolder "${STAGING_DIR}" -ov -format UDZO "${DMG_PATH}" >/dev/null
+rm -rf "${STAGING_DIR}"
+hdiutil verify "${DMG_PATH}" >/dev/null
+(cd build && shasum -a 256 "$(basename "${DMG_PATH}")" > "$(basename "${DMG_PATH}").sha256")
+echo "==> Done: ${DMG_PATH} ($(du -h "${DMG_PATH}" | cut -f1))"

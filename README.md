@@ -76,26 +76,37 @@ It works with any app that shows up in macOS "Now Playing": Spotify, Apple Music
 
 ## Install
 
-LazyNotch is not on the App Store, so you build it from source. It takes about a minute.
+### Download (recommended)
+
+1. Download **LazyNotch-x.y.z.dmg** from the [latest release](https://github.com/Nazca13/Lazy-Notch/releases/latest). It runs on Intel and Apple Silicon Macs.
+2. Open the DMG and drag **LazyNotch** onto **Applications**.
+3. Open LazyNotch from Applications.
+
+**First launch.** LazyNotch is free and is not signed with a paid Apple Developer ID, so macOS asks you to confirm once:
+
+- **macOS 15 Sequoia and later:** open the app once, close the warning, then go to **System Settings → Privacy & Security**, scroll down and click **Open Anyway**.
+- **macOS 12 to 14:** Control-click LazyNotch in Applications, choose **Open**, then **Open** again.
+- **Still blocked, or "LazyNotch is damaged"?** Run this once in Terminal, then open the app again:
+
+  ```bash
+  xattr -cr /Applications/LazyNotch.app
+  ```
+
+To check the download, compare `shasum -a 256 LazyNotch-x.y.z.dmg` with the `.sha256` file on the release page.
+
+### Build from source
+
+Needs the Xcode Command Line Tools (`xcode-select --install`). Takes about a minute.
 
 ```bash
-git clone https://github.com/<Nazca13>/LazyNotch.git
-cd LazyNotch
+git clone https://github.com/Nazca13/Lazy-Notch.git
+cd Lazy-Notch
 ./scripts/build_app.sh
-```
-
-This creates `build/LazyNotch.app`. Move it to your Applications folder and open it:
-
-```bash
 cp -R build/LazyNotch.app /Applications/
 open /Applications/LazyNotch.app
 ```
 
-**First launch.** The app is signed locally (ad-hoc), not by an Apple developer account. If macOS says it "can't be opened" or "is damaged", right-click the app in Finder, choose **Open**, then confirm. If that doesn't work, clear the download flag and try again:
-
-```bash
-xattr -cr /Applications/LazyNotch.app
-```
+`./scripts/package_dmg.sh` builds the universal DMG yourself (`build/LazyNotch-x.y.z.dmg`).
 
 ## How to use
 
@@ -173,7 +184,10 @@ defaults delete com.lazynotch.app
 swift build                            # debug build (needs a working SwiftPM)
 swift test                             # unit tests (needs full Xcode for XCTest)
 swift scripts/make_icon.swift          # regenerate the app icon from Resources/Branding/Logo.png
+./scripts/package_dmg.sh               # universal (Intel + Apple Silicon) DMG in build/
 ```
+
+**Releasing.** Bump `CFBundleShortVersionString` in `Resources/Info.plist`, then push a tag (`git tag v1.0.0 && git push origin v1.0.0`). The GitHub Actions workflow in `.github/workflows/release.yml` builds the DMG and attaches it to a GitHub Release.
 
 On a Mac with only the Command Line Tools, SwiftPM may fail with `no such module 'PackageDescription'`. The build script then falls back to compiling with `swiftc` directly, so building still works. The XCTest suite needs full Xcode.
 

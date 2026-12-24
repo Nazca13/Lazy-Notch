@@ -46,6 +46,7 @@ struct MotionLyricsView: View {
                     .font(.system(size: 11, weight: .medium))
                     .foregroundColor(NotchStyle.textSecondary)
                     .lineLimit(1)
+                    .minimumScaleFactor(0.4)
             }
             if isActive {
                 KaraokeTextView(
@@ -63,7 +64,7 @@ struct MotionLyricsView: View {
                     .font(.system(size: 13.5, weight: .semibold))
                     .foregroundColor(.white)
                     .lineLimit(1)
-                    .minimumScaleFactor(0.6)
+                    .minimumScaleFactor(0.4)
             }
         }
             .frame(maxWidth: .infinity, alignment: .leading)

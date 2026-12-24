@@ -102,6 +102,7 @@ struct SingModeView: View {
                             .font(.system(size: 15 * scale, weight: .medium))
                             .foregroundColor(NotchStyle.textSecondary)
                             .lineLimit(1)
+                            .minimumScaleFactor(0.4)
                     }
                     if isActive {
                         KaraokeTextView(
@@ -119,7 +120,7 @@ struct SingModeView: View {
                             .font(.system(size: 22 * scale, weight: .bold))
                             .foregroundColor(.white)
                             .lineLimit(1)
-                            .minimumScaleFactor(0.5)
+                            .minimumScaleFactor(0.3)
                             .opacity(index < active ? 0.3 : 0.45)
                     }
                 }

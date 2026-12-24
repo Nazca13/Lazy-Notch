@@ -26,6 +26,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
     func applicationDidFinishLaunching(_ notification: Notification) {
         NSApp.setActivationPolicy(.accessory)
+        quitOtherInstances()
 
         let panel = NotchPanel(canvasSize: NotchMetrics.canvasSize)
         panel.dockBelowMenuBar = viewModel.dockBelowMenuBar
@@ -301,6 +302,16 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         panel.positionAtTopCenter()
         viewModel.updatePhysicalNotchInfo(for: panel.screen)
         viewModel.persistPosition(origin: panel.frame.origin, detached: false)
+    }
+
+    /// Two copies (e.g. /Applications and a fresh build) would draw two notches. The newest launch wins,
+    /// so opening an updated copy replaces the old one.
+    private func quitOtherInstances() {
+        let me = ProcessInfo.processInfo.processIdentifier
+        for app in NSRunningApplication.runningApplications(withBundleIdentifier: Self.bundleIdentifier)
+        where app.processIdentifier != me {
+            if !app.terminate() { app.forceTerminate() }
+        }
     }
 
     // MARK: - Mouse Proximity & Display Observers

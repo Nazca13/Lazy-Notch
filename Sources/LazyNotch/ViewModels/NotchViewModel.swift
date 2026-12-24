@@ -50,9 +50,13 @@ final class NotchViewModel: ObservableObject {
     @Published var albumImage: NSImage?
     @Published var palette: AlbumPalette = .fallback
 
-    @Published var lyricsLines: [LyricLine] = []
+    @Published var lyricsLines: [LyricLine] = [] { didSet { refreshCompactLyricsWidth() } }
     @Published var lyricsStatus: LyricsLoadStatus = .idle
-    @Published var activeLyricIndex: Int?
+    @Published var activeLyricIndex: Int? {
+        didSet { if activeLyricIndex != oldValue { refreshCompactLyricsWidth() } }
+    }
+    /// Widest of the current and next compact lyric line (next shows dimmed ahead), so the pill fits both.
+    private(set) var compactLyricsTextWidth: CGFloat = 0
     @Published var isManualScrolling = false
 
     @Published var lyricsMode: LyricsDisplayMode {
@@ -306,8 +310,17 @@ final class NotchViewModel: ObservableObject {
             isIdle: isIdle,
             isFloatingDetached: isFloatingDetached,
             topInset: notchTopInset,
-            compactLyrics: showsCompactLyrics
+            compactLyrics: showsCompactLyrics,
+            compactLyricsTextWidth: compactLyricsTextWidth,
+            maxWidth: NotchMetrics.canvasSize.width / CGFloat(notchScale) - 40
         )
+    }
+
+    private func refreshCompactLyricsWidth() {
+        let index = activeLyricIndex ?? -1
+        let texts = [index, index + 1].compactMap { lyricsLines.indices.contains($0) ? lyricsLines[$0].text : nil }
+        let shown = texts.isEmpty ? [track?.displayTitle ?? ""] : texts
+        compactLyricsTextWidth = shown.map(NotchMetrics.compactLyricsTextWidth).max() ?? 0
     }
 
     var bottomCornerRadius: CGFloat {
@@ -538,13 +551,14 @@ final class NotchViewModel: ObservableObject {
         updateLyricSyncTimer()
     }
 
-    /// Same song, same play state, and the position agrees within 0.15 s (finer drift is applied).
+    /// Same song, same play state, and the position agrees within 0.05 s. Anything further off is applied,
+    /// so the karaoke light never runs more than a frame or three away from the player.
     static func isSameMoment(_ a: TrackInfo, _ b: TrackInfo, at now: Date = Date()) -> Bool {
         a.signature == b.signature
             && a.isPlaying == b.isPlaying
             && abs(a.duration - b.duration) < 1
             && a.album == b.album
-            && abs(a.currentElapsedTime(at: now) - b.currentElapsedTime(at: now)) < 0.15
+            && abs(a.currentElapsedTime(at: now) - b.currentElapsedTime(at: now)) < 0.05
     }
 
     private func updateArtworkAndPalette(for track: TrackInfo) {

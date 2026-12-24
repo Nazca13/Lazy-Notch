@@ -15,7 +15,7 @@ struct StandardLyricsView: View {
                             .font(.system(size: isActive ? 16 : 13, weight: isActive ? .heavy : .semibold))
                             .foregroundColor(isActive ? .white : NotchStyle.textTertiary)
                             .multilineTextAlignment(.leading)
-                            .lineLimit(2)
+                            .fixedSize(horizontal: false, vertical: true)
                             .frame(maxWidth: .infinity, alignment: .leading)
                             .id(index)
                             .onTapGesture {

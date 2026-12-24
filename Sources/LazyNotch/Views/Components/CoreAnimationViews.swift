@@ -285,8 +285,8 @@ struct KaraokeTextView: NSViewRepresentable {
         case dim
         /// Whole line lit (title, paused intro).
         case full
-        /// Live line: progress follows `line` from song time `at`; animates while `playing`.
-        case live(line: LyricLine, at: TimeInterval, rate: Double, playing: Bool)
+        /// Live line: progress follows `line` from song time `at` (read at `capturedAt`); animates while `playing`.
+        case live(line: LyricLine, at: TimeInterval, rate: Double, playing: Bool, capturedAt: Date = Date())
     }
 
     let text: String
@@ -313,7 +313,8 @@ struct KaraokeText: View, Equatable {
     var heavy = false
     var leading = false
 
-    var minimumScale: CGFloat { heavy ? 0.5 : 0.7 }
+    /// Low enough that real lyric lines shrink to fit rather than end in "…".
+    var minimumScale: CGFloat { heavy ? 0.35 : 0.5 }
     var nsFont: NSFont { NSFont.systemFont(ofSize: fontSize, weight: heavy ? .heavy : .semibold) }
 
     var body: some View {
@@ -331,6 +332,8 @@ final class KaraokeNSView: NSView {
     private let host = IsolatedHostingView(rootView: KaraokeText())
     private let gradient = CAGradientLayer()
     private var style = KaraokeText()
+    /// The live sweep now running, as song time at the reference date. Unchanged means steady playback.
+    private var running: (line: LyricLine, anchor: TimeInterval, speed: Double)?
 
     override init(frame: NSRect) {
         super.init(frame: frame)
@@ -369,6 +372,24 @@ final class KaraokeNSView: NSView {
     }
 
     private func applySweep(_ sweep: KaraokeTextView.Sweep) {
+        var live: (line: LyricLine, now: TimeInterval, speed: Double, mediaNow: CFTimeInterval)?
+        if case let .live(line, at, rate, playing, capturedAt) = sweep {
+            let speed = playing ? max(0.1, rate) : 0
+            let anchor = at - capturedAt.timeIntervalSinceReferenceDate * speed
+            // Any SwiftUI redraw (hover, layout) re-sends the sweep. Restarting it each time made the light
+            // stutter, so keep the running animation while the timing is the same.
+            if let running = running, running.line == line, running.speed == speed,
+               abs(running.anchor - anchor) < 0.008 {
+                return
+            }
+            running = (line, anchor, speed)
+            // Song time right now, not when SwiftUI built the view, paired with the same media time.
+            let mediaNow = CACurrentMediaTime()
+            live = (line, anchor + Date().timeIntervalSinceReferenceDate * speed, speed, mediaNow)
+        } else {
+            running = nil
+        }
+
         CATransaction.begin()
         CATransaction.setDisableActions(true)
         gradient.removeAnimation(forKey: "sweep")
@@ -377,12 +398,13 @@ final class KaraokeNSView: NSView {
             gradient.locations = Self.locations(0)
         case .full:
             gradient.locations = Self.locations(1)
-        case let .live(line, at, rate, playing):
+        case .live:
+            guard let live = live else { break }
+            let (line, at, speed, mediaNow) = (live.line, live.now, live.speed, live.mediaNow)
             let start = line.sweepProgress(at: at)
             gradient.locations = Self.locations(start)
-            if playing, start < 1 {
+            if speed > 0, start < 1 {
                 let frames = line.sweepKeyframes(from: at)
-                let speed = max(0.1, rate)
                 let duration = (frames.times.last ?? 0) / speed
                 if duration > 0.01, frames.values.count > 1 {
                     let animation = CAKeyframeAnimation(keyPath: "locations")
@@ -390,7 +412,9 @@ final class KaraokeNSView: NSView {
                     animation.keyTimes = frames.times.map { NSNumber(value: $0 / (frames.times.last ?? 1)) }
                     animation.duration = duration
                     animation.calculationMode = .linear
-                    animation.fillMode = .forwards
+                    // Starts at the moment `at` was read, so render/commit latency doesn't delay the light.
+                    animation.beginTime = gradient.convertTime(mediaNow, from: nil)
+                    animation.fillMode = .both
                     animation.isRemovedOnCompletion = false
                     // A lead-in (time before the line starts) keeps the first keyframe until singing begins.
                     gradient.add(animation, forKey: "sweep")

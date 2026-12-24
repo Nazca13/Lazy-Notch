@@ -189,8 +189,9 @@ struct AutoPeekNotchView: View {
 /// The current synced lyric line with karaoke sweep; slides up when the line changes.
 struct CompactLyricLine: View {
     @ObservedObject var viewModel: NotchViewModel
-    /// True once the current line is sung and the next one is close: show it dimmed to read ahead.
-    @State private var showUpNext = false
+    /// The line shown dimmed to read ahead (once the current line is sung and it is close).
+    /// Stored by id, not as a flag: a flag still set when the line advances flashed the line after next.
+    @State private var upNextID: Int?
 
     var body: some View {
         let lines = viewModel.lyricsLines
@@ -198,7 +199,7 @@ struct CompactLyricLine: View {
         let current = index.map { lines[$0] }
         let nextIndex = (index ?? -1) + 1
         let next = lines.indices.contains(nextIndex) ? lines[nextIndex] : nil
-        let previewing = showUpNext && next != nil
+        let previewing = next != nil && next?.id == upNextID
         let shown = previewing ? next : current
         let text = shown?.text.trimmingCharacters(in: .whitespaces) ?? ""
         // Before the first line (intro) show the title; instrumental gaps show a note.
@@ -235,16 +236,23 @@ struct CompactLyricLine: View {
         return "\(index ?? -1)|\(viewModel.isPlaying)|\(viewModel.lyricsOffset + viewModel.globalLyricsOffset)|\(track?.baseElapsedTime ?? 0)|\(track?.lastUpdateTimestamp.timeIntervalSince1970 ?? 0)"
     }
 
+    /// Only changes `upNextID` when the answer changes, so a position update mid-preview doesn't
+    /// hide and re-show the line (it used to slide in twice).
     private func scheduleUpNext(current: LyricLine?, next: LyricLine?) async {
-        showUpNext = false
-        guard let at = LyricLine.upNextTime(current: current, next: next) else { return }
+        guard let next = next, let at = LyricLine.upNextTime(current: current, next: next) else {
+            if upNextID != nil { upNextID = nil }
+            return
+        }
         let wait = (at - viewModel.lyricsTime()) / max(0.1, viewModel.track?.playbackRate ?? 1)
         if wait > 0 {
+            if upNextID != nil { upNextID = nil }
             guard viewModel.isPlaying else { return }
             try? await Task.sleep(nanoseconds: UInt64(wait * 1_000_000_000))
             guard !Task.isCancelled else { return }
         }
-        withAnimation(.easeInOut(duration: 0.25)) { showUpNext = true }
+        if upNextID != next.id {
+            withAnimation(.easeInOut(duration: 0.25)) { upNextID = next.id }
+        }
     }
 }
 

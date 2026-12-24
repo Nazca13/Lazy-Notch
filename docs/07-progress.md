@@ -120,6 +120,12 @@ Gunakan daftar periksa (*checklist*) ini untuk memantau progres pengembangan **L
   - Tes 3x: 82 unit + 38 integrasi + 20 render lolos. App asli: CPU 3.2% (notch tampil, lagu diputar), 0.7% (tersembunyi), 34 MB, 0 fault, 0 crash
 - [x] Distribusi DMG (2026-12-23): `scripts/package_dmg.sh` membuat DMG universal (Intel + Apple Silicon, 3.4 MB) berisi app, pintasan Applications, dan petunjuk Gatekeeper; plus checksum SHA-256. Workflow GitHub Actions `release.yml` membuat Release berisi DMG setiap push tag `v*`. Diuji sebagai unduhan (quarantine): Gatekeeper menolak seperti diduga (tanpa Developer ID); setelah Open Anyway / `xattr -cr`, app berjalan normal (0 fault). Slice arm64 belum dijalankan di Mac Apple Silicon
 - [x] Ukuran notch bebas (2026-12-24): Settings → Appearance → Size kini slider 70–200% (sebelumnya 3 pilihan, mentok 100%), untuk layar besar. Canvas panel ikut `largestScale` (1120×720), clamp posisi floating pakai ukuran saat ini. Build `swiftc` lolos, app jalan di 200% (panel 1120×720 di bawah menu bar)
+- [x] v1.0.2 perbaikan (2026-12-24):
+  - Notch dobel: dua salinan app (lama di /Applications + build baru, bundle id sama) jalan bersamaan. Sekarang app yang baru dibuka menutup salinan lain (`quitOtherInstances`)
+  - Baris lirik muncul 2x saat ganti baris: flag up-next masih aktif satu frame saat baris maju (sempat tampil baris setelahnya), dan update posisi dari pemutar me-reset preview. Preview kini disimpan per id baris
+  - Tempo cahaya: animasi dipatok ke waktu media saat posisi dibaca (`beginTime`), bukan saat commit; tidak di-restart tiap redraw SwiftUI (hover dll.) selama timing sama; drift posisi > 0.05 dtk dikoreksi (dulu 0.15)
+  - Tanpa "…": pill notch ringkas melebar mengikuti panjang baris (maks 640 pt, dibatasi canvas), teks mengecil dulu sebelum terpotong; Standard lyrics membungkus baris penuh
+  - Build `swiftc` 0 warning, sanity check ukuran lolos, app jalan (0.8% CPU, 39 MB, 0 fault). Tidak ada crash report di mesin ini
 - [ ] Catatan lingkungan: `swift build`/`swift test` tidak jalan di mesin ini (CLT tanpa `PackageDescription` & `XCTest`); build memakai fallback `swiftc`, unit test belum bisa dijalankan ulang di sini (butuh Xcode penuh)
 - [ ] Profiling CPU (< 0.5% idle, < 4% active) dan memori (< 65 MB) pada runtime nyata
 - [ ] Pengujian harian penuh (*daily driver test*) di macOS Monterey

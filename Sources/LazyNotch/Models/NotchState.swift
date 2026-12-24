@@ -1,3 +1,4 @@
+import AppKit
 import CoreGraphics
 import Foundation
 
@@ -49,6 +50,14 @@ struct NotchMetrics: Equatable {
     )
     static let expandedWidth: CGFloat = 480
     static let topSnapThreshold: CGFloat = 28
+    static let compactLyricsMaxWidth: CGFloat = 640
+    static let compactLyricsFont = NSFont.systemFont(ofSize: 12.5, weight: .semibold)
+
+    /// Natural width of a compact lyric line, used to size the pill around it.
+    static func compactLyricsTextWidth(_ text: String) -> CGFloat {
+        let trimmed = text.trimmingCharacters(in: .whitespaces) as NSString
+        return ceil(trimmed.size(withAttributes: [.font: compactLyricsFont]).width)
+    }
 
     static func size(
         for state: NotchVisualState,
@@ -59,22 +68,27 @@ struct NotchMetrics: Equatable {
         isIdle: Bool,
         isFloatingDetached: Bool,
         topInset: CGFloat = 0,
-        compactLyrics: Bool = false
+        compactLyrics: Bool = false,
+        compactLyricsTextWidth: CGFloat = 0,
+        maxWidth: CGFloat = .greatestFiniteMagnitude
     ) -> CGSize {
         let clampedMagnetic = max(0, min(1, magneticProximity))
 
         switch state {
         case .compact where compactLyrics:
             // Live lyric strip: stays readable even when idle, only breathes a little.
+            // Grows with long lines (up to compactLyricsMaxWidth) so lyrics are never cut off.
+            let widest = min(maxWidth, compactLyricsMaxWidth)
             if hasPhysicalNotch && !isFloatingDetached {
-                let baseWidth = max(340, physicalNotchSize.width + 120)
+                let baseWidth = max(340, physicalNotchSize.width + 120, compactLyricsTextWidth * 0.9 + 36)
                 return CGSize(
-                    width: baseWidth + clampedMagnetic * 24,
+                    width: min(widest, baseWidth) + clampedMagnetic * 24,
                     height: max(28, physicalNotchSize.height) + 26 + clampedMagnetic * 4
                 )
             }
+            let baseWidth = max(isIdle ? 340 : 380, compactLyricsTextWidth * 0.9 + 104)
             return CGSize(
-                width: (isIdle ? 340 : 380) + clampedMagnetic * 30,
+                width: min(widest, baseWidth) + clampedMagnetic * 30,
                 height: (isIdle ? 30 : 34) + clampedMagnetic * 6
             )
 

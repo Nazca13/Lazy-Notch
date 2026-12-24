@@ -169,6 +169,8 @@ final class NotchViewModel: ObservableObject {
     }
     /// Pomodoro, timer and stopwatch (observed directly by the views that show them).
     let timers = TimersModel()
+    /// In-place updates from GitHub releases (observed directly by Settings → About).
+    let updater = Updater()
     /// Short message shown in the peek banner (timer events), with its SF Symbol.
     @Published private(set) var bannerMessage: String?
     @Published private(set) var bannerSymbol = "timer"
@@ -420,6 +422,10 @@ final class NotchViewModel: ObservableObject {
 
     func start() {
         refreshMotionPreference()
+        updater.onUpdateFound = { [weak self] version in
+            self?.showBanner("LazyNotch \(version) is ready. Menu bar → Update", symbol: "arrow.down.circle")
+        }
+        updater.scheduleAutomaticChecks()
         // Power source changes are rare; a slow poll is cheaper than an IOKit run-loop source.
         motionPollTimer = Timer.scheduledTimer(withTimeInterval: 30, repeats: true) { [weak self] _ in
             self?.refreshMotionPreference()
@@ -937,6 +943,17 @@ final class NotchViewModel: ObservableObject {
 
     func openTimerSettings() {
         settingsTabRequest = 3
+        onOpenSettings?()
+    }
+
+    /// Menu bar update item: installs a found update, otherwise checks and shows the result in Settings.
+    func updateOrCheck() {
+        if case .available = updater.state {
+            updater.install()
+        } else {
+            updater.check()
+        }
+        settingsTabRequest = 4
         onOpenSettings?()
     }
 

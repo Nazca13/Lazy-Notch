@@ -99,6 +99,12 @@ No GitHub account needed.
 
 Older versions and the checksum file (`LazyNotch.dmg.sha256`) are on the [Releases page](https://github.com/Nazca13/Lazy-Notch/releases).
 
+### Updating
+
+You only install once. LazyNotch checks GitHub for a new version (shortly after launch, then daily) and tells you in the notch. Click **Update** in the menu bar, or in **Settings → About**: it downloads the new version, checks it against the published SHA-256, replaces itself and reopens. Your settings stay. Turn automatic checks off in Settings → About.
+
+Coming from 1.0.2 or older (no Update button yet)? Download the DMG once more and replace the app; after that, updates are one click.
+
 ### Build from source (developers only)
 
 You only need this to change the code. Needs the Xcode Command Line Tools (`xcode-select --install`). Takes about a minute.
@@ -146,10 +152,11 @@ Shortcuts work in any app and need no extra permission. Turn them off in Setting
 
 ## Privacy
 
-LazyNotch has no accounts, analytics or tracking. It makes two kinds of network requests, both only for the song that is playing:
+LazyNotch has no accounts, analytics or tracking. It makes these network requests:
 
 - **lrclib.net**: song title, artist, album and length, to find lyrics.
 - **itunes.apple.com**: artist and title, to find a cover when your player doesn't provide one.
+- **api.github.com / github.com**: to check for and download a new LazyNotch version (no personal data; turn off in Settings → About).
 
 Data stays on your Mac:
 

@@ -4,7 +4,7 @@ import SwiftUI
 struct SettingsView: View {
     @ObservedObject var viewModel: NotchViewModel
     let onResetPosition: () -> Void
-    /// Tab shown first (0 Appearance, 1 Lyrics, 2 Behavior).
+    /// Tab shown first (0 Appearance, 1 Lyrics, 2 Behavior, 3 Timers, 4 About).
     @State var selectedTab = 0
 
     private static let surfacePresets: [(name: String, color: RGBColor)] = [
@@ -33,6 +33,9 @@ struct SettingsView: View {
                 timersTab
                     .tabItem { Label("Timers", systemImage: "timer") }
                     .tag(3)
+                AboutForm(updater: viewModel.updater)
+                    .tabItem { Label("About", systemImage: "info.circle") }
+                    .tag(4)
             }
             .onChange(of: viewModel.settingsTabRequest) { tab in
                 if let tab = tab { selectedTab = tab }
@@ -311,6 +314,77 @@ private struct NotchPreview: View {
         .padding(.horizontal, 20)
         .frame(width: 380, height: 34)
         .background(shape.fill(viewModel.surfaceColor.color))
+    }
+}
+
+/// Version and in-place updates. Separate view so it observes the updater directly.
+private struct AboutForm: View {
+    @ObservedObject var updater: Updater
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 14) {
+            HStack(spacing: 14) {
+                Image(nsImage: NSApp.applicationIconImage)
+                    .resizable()
+                    .frame(width: 56, height: 56)
+                VStack(alignment: .leading, spacing: 2) {
+                    Text("LazyNotch").font(.system(size: 17, weight: .bold))
+                    Text("Version \(updater.currentVersion)")
+                        .font(.system(size: 12))
+                        .foregroundColor(.secondary)
+                }
+            }
+
+            HStack(spacing: 10) {
+                actionButton
+                if updater.isBusy {
+                    ProgressView().controlSize(.small)
+                }
+                Text(statusText)
+                    .font(.system(size: 12))
+                    .foregroundColor(isFailure ? .red : .secondary)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+
+            Toggle("Check for updates automatically", isOn: $updater.automaticChecks)
+            Text("Updates install over the current app and reopen it. Your settings stay. Every download is checked against its published SHA-256 before anything is replaced.")
+                .font(.system(size: 11))
+                .foregroundColor(.secondary)
+                .fixedSize(horizontal: false, vertical: true)
+        }
+        .padding(16)
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+    }
+
+    @ViewBuilder
+    private var actionButton: some View {
+        switch updater.state {
+        case let .available(version):
+            Button("Update to \(version)") { updater.install() }
+                .keyboardShortcut(.defaultAction)
+        case .failed:
+            Button("Try Again") { updater.check() }
+            Button("Download Page") { updater.openDownloadPage() }
+        default:
+            Button("Check for Updates") { updater.check() }
+                .disabled(updater.isBusy)
+        }
+    }
+
+    private var isFailure: Bool {
+        if case .failed = updater.state { return true }
+        return false
+    }
+
+    private var statusText: String {
+        switch updater.state {
+        case .idle: return ""
+        case .checking: return "Checking…"
+        case .upToDate: return "You have the latest version."
+        case let .available(version): return "LazyNotch \(version) is available."
+        case let .working(step): return step
+        case let .failed(message): return message
+        }
     }
 }
 

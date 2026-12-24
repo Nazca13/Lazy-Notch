@@ -57,6 +57,16 @@ final class MenuBarController: NSObject, NSMenuDelegate {
         settingsItem.target = self
         menu.addItem(settingsItem)
 
+        let updateTitle: String
+        if case let .available(version) = viewModel.updater.state {
+            updateTitle = "Update to \(version)…"
+        } else {
+            updateTitle = "Check for Updates…"
+        }
+        let updateItem = NSMenuItem(title: updateTitle, action: #selector(handleUpdate), keyEquivalent: "")
+        updateItem.target = self
+        menu.addItem(updateItem)
+
         let singItem = NSMenuItem(title: "Sing Mode", action: #selector(handleToggleSing), keyEquivalent: "l")
         singItem.target = self
         singItem.state = viewModel.isSingModeOpen ? .on : .off
@@ -201,6 +211,10 @@ final class MenuBarController: NSObject, NSMenuDelegate {
 
     @objc private func handleFindLyrics() {
         viewModel.onOpenLyricsSearch?()
+    }
+
+    @objc private func handleUpdate() {
+        viewModel.updateOrCheck()
     }
 
     @objc private func handleOpenSettings() {

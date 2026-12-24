@@ -247,4 +247,26 @@ final class LazyNotchTests: XCTestCase {
         XCTAssertLessThanOrEqual(clamped.y, 600)
         XCTAssertLessThan(clamped.x, 1440)
     }
+
+    func testUpdaterVersionsChecksumsAndReleaseParsing() {
+        XCTAssertTrue(Updater.isNewer("1.0.10", than: "1.0.9"))
+        XCTAssertTrue(Updater.isNewer("1.1", than: "1.0.9"))
+        XCTAssertFalse(Updater.isNewer("1.0.2", than: "1.0.2"))
+        XCTAssertFalse(Updater.isNewer("1.0.1", than: "1.0.2"))
+
+        let hash = String(repeating: "ab", count: 32)
+        XCTAssertEqual(Updater.expectedChecksum(from: "\(hash.uppercased())  LazyNotch.dmg\n"), hash)
+        XCTAssertNil(Updater.expectedChecksum(from: "not a hash"))
+
+        let json = """
+        {"tag_name": "v1.2.0", "html_url": "https://github.com/Nazca13/Lazy-Notch/releases/tag/v1.2.0",
+         "assets": [{"name": "LazyNotch.dmg", "browser_download_url": "https://example.com/LazyNotch.dmg"},
+                    {"name": "LazyNotch.dmg.sha256", "browser_download_url": "https://example.com/LazyNotch.dmg.sha256"}]}
+        """
+        let release = Updater.parseRelease(Data(json.utf8))
+        XCTAssertEqual(release?.version, "1.2.0")
+        XCTAssertEqual(release?.dmg.lastPathComponent, "LazyNotch.dmg")
+        // Without a checksum there is nothing to verify against: no update offered.
+        XCTAssertNil(Updater.parseRelease(Data(json.replacingOccurrences(of: "LazyNotch.dmg.sha256", with: "other").utf8)))
+    }
 }

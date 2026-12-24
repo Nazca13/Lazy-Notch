@@ -126,6 +126,7 @@ Gunakan daftar periksa (*checklist*) ini untuk memantau progres pengembangan **L
   - Tempo cahaya: animasi dipatok ke waktu media saat posisi dibaca (`beginTime`), bukan saat commit; tidak di-restart tiap redraw SwiftUI (hover dll.) selama timing sama; drift posisi > 0.05 dtk dikoreksi (dulu 0.15)
   - Tanpa "…": pill notch ringkas melebar mengikuti panjang baris (maks 640 pt, dibatasi canvas), teks mengecil dulu sebelum terpotong; Standard lyrics membungkus baris penuh
   - Build `swiftc` 0 warning, sanity check ukuran lolos, app jalan (0.8% CPU, 39 MB, 0 fault). Tidak ada crash report di mesin ini
+- [x] v1.0.3 update di dalam app (2026-12-24): `Core/Updater.swift` cek GitHub Releases (8 dtk setelah launch, lalu harian; bisa dimatikan), banner di notch saat ada versi baru, tombol Update di menu bar dan Settings → About. Alur: unduh DMG + `.sha256`, cocokkan SHA-256, mount read-only, salin app, cek bundle id + versi + codesign, lalu helper menunggu app keluar, menukar bundle (rollback kalau gagal) dan membuka ulang. Diuji end-to-end ke release asli v1.0.2: salinan 0.9.0 jadi 1.0.2, checksum palsu ditolak, folder temp & mount bersih
 - [ ] Catatan lingkungan: `swift build`/`swift test` tidak jalan di mesin ini (CLT tanpa `PackageDescription` & `XCTest`); build memakai fallback `swiftc`, unit test belum bisa dijalankan ulang di sini (butuh Xcode penuh)
 - [ ] Profiling CPU (< 0.5% idle, < 4% active) dan memori (< 65 MB) pada runtime nyata
 - [ ] Pengujian harian penuh (*daily driver test*) di macOS Monterey
